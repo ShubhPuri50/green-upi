@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Green & Safe UPI — Prototype</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#152238;background:#f3f7f5}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:760px;margin:auto}
+header{background:#123b35;color:white;padding:24px;border-radius:16px}
+h1{margin:0 0 8px;font-size:27px}.sub{opacity:.88}
+.card{background:white;padding:20px;border-radius:14px;margin-top:16px;box-shadow:0 4px 18px #16352a12}
+label{display:block;font-weight:700;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #cbd5d1;border-radius:9px;font-size:16px}
+button{border:0;border-radius:9px;background:#087f5b;color:white;padding:12px 18px;font-weight:700;font-size:15px;margin-top:14px;cursor:pointer}
+button.secondary{background:#e6f1ec;color:#145c46}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.notice{padding:13px;border-radius:9px;margin-top:12px;line-height:1.45}.safe{background:#e6f6ed;color:#155b37}.warn{background:#fff2d8;color:#7b4b00}.danger{background:#fde8e8;color:#8a2020}
+.small{font-size:13px;color:#60716c}.toggle{display:flex;gap:10px;align-items:center;margin-top:12px}.toggle input{width:auto}
+#result{display:none}.tag{display:inline-block;padding:4px 8px;background:#d9eee5;border-radius:20px;font-size:12px;font-weight:bold}
+footer{margin:18px 4px;color:#63716c;font-size:12px}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="tag">STUDENT PROTOTYPE • SIMULATION ONLY</div><h1>Green & Safe UPI</h1>
+<div class="sub">A low-data payment-flow concept with a pre-payment fraud-awareness check.</div></header>
+<section class="card">
+<h2>Send a demo payment</h2>
+<p class="small">Use sample details only. This prototype does not connect to a bank, UPI network, or payment gateway and cannot transfer money.</p>
+<label for="payee">Payee / UPI ID</label><input id="payee" placeholder="e.g. shopname@upi">
+<label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" step="1" placeholder="e.g. 450">
+<label for="purpose">Payment purpose</label><select id="purpose"><option>Purchase at a known shop</option><option>Unknown person / new payee</option><option>Urgent request or prize claim</option><option>Refund / KYC / account verification</option></select>
+<div class="toggle"><input id="lowdata" type="checkbox" checked><label for="lowdata" style="margin:0">Low-data mode (minimal visual effects and text)</label></div>
+<button onclick="checkPayment()">Check before demo payment</button>
+<div id="result" class="notice" role="status" aria-live="polite"></div>
+<button class="secondary" onclick="resetDemo()">Reset demo</button>
+</section>
+<section class="card"><h3>What this prototype demonstrates</h3>
+<ul><li>Simple payment-intent form.</li><li>Rule-based warning for suspicious payment contexts.</li><li>Clear reminder to verify recipient details independently.</li><li>Low-data presentation toggle.</li></ul>
+<p class="small">The warning rules are illustrative and are not a bank-grade fraud detector. Real deployment would require security review, privacy assessment, usability testing and authorised payment-provider integration.</p></section>
+<footer>TechSustain • Green & Safe UPI • Demonstration build v1.0</footer>
+</div>
+<script>
+function checkPayment(){
+ const payee=document.getElementById('payee').value.trim();
+ const amount=Number(document.getElementById('amount').value);
+ const purpose=document.getElementById('purpose').value;
+ const low=document.getElementById('lowdata').checked;
+ const box=document.getElementById('result'); box.style.display='block';
+ if(!payee || !Number.isFinite(amount) || amount<=0){box.className='notice warn';box.textContent='Please enter a payee and a valid amount greater than ₹0.';return;}
+ let risk=(purpose!=='Purchase at a known shop') || amount>=10000 || !payee.includes('@');
+ if(purpose==='Urgent request or prize claim' || purpose==='Refund / KYC / account verification'){
+   box.className='notice danger';
+   box.textContent='HIGH-CAUTION DEMO ALERT: This payment context is commonly associated with social-engineering attempts. Stop and independently verify the request. Never share your UPI PIN or OTP. No money has been sent.';
+ } else if(risk){
+   box.className='notice warn';
+   box.textContent='CAUTION: This is a new/uncertain payment context or a higher-value demo amount. Verify the recipient name and UPI ID using a trusted channel before proceeding. No money has been sent.';
+ } else {
+   box.className='notice safe';
+   box.textContent='Basic checks completed. Still verify the recipient name and amount in your official UPI app. This demo has not sent money.';
+ }
+ if(low) box.style.fontSize='14px';
+}
+function resetDemo(){document.getElementById('payee').value='';document.getElementById('amount').value='';document.getElementById('purpose').selectedIndex=0;document.getElementById('result').style.display='none';}
+</script></body></html>

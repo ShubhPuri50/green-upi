@@ -1,0 +1,18 @@
+Excited to share the completion of our 2026CSAE102 — Technology and Sustainability miniproject, Green & Safe UPI, built by Team TechSustain (Shubh Puri, Saksham Khari, and Vaishnavi Biswal) at the School of CSET, Bennett University, Bennett University!
+
+The Problem:
+Unified Payments Interface (UPI) has transformed everyday cashless payments for students, consumers, and small street vendors—reducing dependence on physical cash and paper receipts. However, heavy mobile apps can struggle under weak connectivity, and users increasingly face social-engineering scams such as urgent prize claims, fake refunds, and unfamiliar payment requests.
+
+Our Solution — Green & Safe UPI:
+Guided by UN SDG 9 (Industry, Innovation and Infrastructure) alongside SDG 8 and SDG 12, we designed and built a lightweight, zero-dependency browser prototype (Green_and_Safe_UPI_Final.html) exploring two focused ideas:
+- Low-Data / Eco Mode: A single-file HTML/CSS/JS interface with zero external scripts or web fonts, stripping heavy visual effects to stay responsive on constrained connections.
+- Explainable Pre-Payment Awareness Check: A local rule engine that evaluates sample payee IDs, payment purpose, and a ₹10,000 demo threshold to surface clear Basic, Caution, or High-Caution guidance before a user proceeds to their official UPI app.
+
+Development & Key Takeaways:
+Across Milestones 1, 2, and 3, we moved from an SDG–Technology Mapping Canvas to a complete v2.0 interactive simulation featuring one-click demo scenarios, transparent rule breakdowns, a live local byte-footprint readout, and an in-browser T1–T6 verification test runner. Just as importantly, we learned the value of responsible engineering: clearly scoping our work as a classroom simulation (with no live bank or UPI connection) and avoiding unmeasured fraud-prevention or energy-saving claims.
+
+A big thank you to our faculty mentors at the School of CSET, Bennett University and Bennett University for guiding us through this Sustainable Technology Startup Challenge!
+
+Project Repository: [Paste your public GitHub or Google Drive link here]
+
+#BennettUniversity #SchoolOfCSET #TechnologyAndSustainability #GreenAndSafeUPI #UPI #SDG9 #SDG8 #SDG12 #SustainableTech #StudentProject #TeamTechSustain

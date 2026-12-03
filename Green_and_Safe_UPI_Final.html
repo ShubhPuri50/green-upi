@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Green &amp; Safe UPI — Final Prototype (v2.0)</title>
+<style>
+:root{
+  --bg:#f2f7f5;
+  --card:#ffffff;
+  --primary:#123b35;
+  --accent:#087f5b;
+  --accent-soft:#e6f4ee;
+  --text:#152238;
+  --muted:#526560;
+  --border:#cfdcd7;
+  --safe-bg:#e6f6ed; --safe-fg:#145a36;
+  --warn-bg:#fff3d6; --warn-fg:#7a4a00;
+  --danger-bg:#fde8e8; --danger-fg:#8a1f1f;
+  --shadow:0 4px 18px rgba(18,59,53,.09);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:22px 16px;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:var(--bg);line-height:1.5}
+body.low-data{--bg:#ffffff;--shadow:none;--radius:4px}
+body.low-data header{background:#123b35;border-radius:4px}
+body.low-data .card{border:1px solid #b8c7c1;box-shadow:none}
+body.low-data .eco-hide{display:none}
+.wrap{max-width:820px;margin:0 auto}
+header{background:linear-gradient(135deg,#123b35,#1b594e);color:#fff;padding:22px 24px;border-radius:var(--radius)}
+.tag{display:inline-block;padding:4px 10px;background:rgba(255,255,255,.16);border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.04em}
+h1{margin:10px 0 6px;font-size:26px;line-height:1.2}
+.sub{font-size:14px;opacity:.92}
+.card{background:var(--card);padding:20px;border-radius:var(--radius);margin-top:16px;box-shadow:var(--shadow)}
+h2{margin:0 0 8px;font-size:18px;color:var(--primary)}
+h3{margin:0 0 8px;font-size:15px;color:var(--primary)}
+.small{font-size:13px;color:var(--muted);margin:0 0 12px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;font-size:15px;background:#fff;color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:8px;background:var(--accent);color:#fff;padding:11px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button:hover{filter:brightness(1.06)}
+button.secondary{background:var(--accent-soft);color:var(--primary)}
+button.chip{background:#eef5f2;color:var(--primary);padding:7px 11px;font-size:12px;font-weight:700;border:1px solid var(--border)}
+.toggle{display:flex;gap:10px;align-items:center;margin-top:14px;padding:10px 12px;background:#f7fbf9;border:1px solid var(--border);border-radius:8px}
+.toggle input{width:auto;margin:0}
+.toggle label{margin:0;font-size:13px;cursor:pointer}
+.notice{padding:14px;border-radius:9px;margin-top:14px;font-size:14px;border-left:4px solid transparent}
+.safe{background:var(--safe-bg);color:var(--safe-fg);border-left-color:#1c7c4a}
+.warn{background:var(--warn-bg);color:var(--warn-fg);border-left-color:#c77d00}
+.danger{background:var(--danger-bg);color:var(--danger-fg);border-left-color:#c92a2a}
+#result{display:none}
+.rule-list{margin:8px 0 0;padding-left:18px;font-size:13px}
+.rule-list li{margin-bottom:4px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.metric{background:#f7fbf9;border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.metric b{display:block;font-size:15px;color:var(--primary)}
+.metric span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--primary);color:#fff}
+.pass{color:var(--safe-fg);font-weight:700}
+.fail{color:var(--danger-fg);font-weight:700}
+footer{margin:18px 4px 6px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">BENNETT UNIVERSITY • 2026CSAE102 • SIMULATION ONLY</div>
+    <h1>Green &amp; Safe UPI</h1>
+    <div class="sub">Low-data payment-flow prototype with explainable pre-payment fraud-awareness checks.</div>
+  </header>
+
+  <section class="card">
+    <h2>1. Pre-Payment Awareness Check</h2>
+    <p class="small">Enter sample details or pick a demo scenario below. This prototype does not connect to UPI, NPCI, or any bank and cannot transfer money.</p>
+
+    <div class="btn-row" aria-label="Quick demo scenarios">
+      <button type="button" class="chip" onclick="loadPreset('T2')">Preset T2: Known Shop (₹450)</button>
+      <button type="button" class="chip" onclick="loadPreset('T3')">Preset T3: Unknown Payee (₹700)</button>
+      <button type="button" class="chip" onclick="loadPreset('T4')">Preset T4: High Value (₹12,000)</button>
+      <button type="button" class="chip" onclick="loadPreset('T5')">Preset T5: Urgent Prize (₹500)</button>
+      <button type="button" class="chip" onclick="loadPreset('T1')">Preset T1: Empty Input</button>
+    </div>
+
+    <label for="payee">Payee / UPI ID</label>
+    <input id="payee" placeholder="e.g. merchant@upi" autocomplete="off">
+
+    <label for="amount">Amount (₹)</label>
+    <input id="amount" type="number" min="1" step="1" placeholder="e.g. 450">
+
+    <label for="purpose">Payment purpose</label>
+    <select id="purpose">
+      <option value="known">Purchase at a known shop</option>
+      <option value="unknown">Unknown person / new payee</option>
+      <option value="urgent">Urgent request or prize claim</option>
+      <option value="kyc">Refund / KYC / account verification</option>
+    </select>
+
+    <div class="toggle">
+      <input id="lowdata" type="checkbox" checked onchange="toggleLowData()">
+      <label for="lowdata"><strong>Low-data / Eco mode</strong> — strips shadows, gradients, and decorative elements for lightweight rendering</label>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" onclick="checkPayment()">Check before demo payment</button>
+      <button type="button" class="secondary" onclick="resetDemo()">Reset demo</button>
+    </div>
+
+    <div id="result" class="notice" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Lightweight Footprint Snapshot</h2>
+    <p class="small">Measured directly from this local HTML document. No external scripts, fonts, or network requests are used.</p>
+    <div class="metrics">
+      <div class="metric"><b id="docBytes">—</b><span>Local HTML document size</span></div>
+      <div class="metric"><b>0 external requests</b><span>Zero third-party scripts or fonts</span></div>
+      <div class="metric"><b id="modeStatus">Low-data ON</b><span>Active rendering mode</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3. Built-in Verification Runner (Test Cases T1–T6)</h2>
+    <p class="small">Run the Milestone 2/3 test suite directly in your browser to inspect observed outputs for all six test cases.</p>
+    <button type="button" class="secondary" onclick="runTestSuite()">Run T1–T6 verification tests</button>
+    <div id="testOutput"></div>
+  </section>
+
+  <section class="card eco-hide">
+    <h3>Scope &amp; Responsible Disclaimer</h3>
+    <p class="small" style="margin-bottom:0">Green &amp; Safe UPI is a classroom demonstration prototype developed by Team TechSustain (Shubh Puri, Saksham Khari, Vaishnavi Biswal). Warning rules are illustrative and have not been validated against real fraud data. No real payment, fraud-prevention guarantee, or measured energy-saving outcome is claimed.</p>
+  </section>
+
+  <footer>
+    <span>Team TechSustain • Green &amp; Safe UPI • Final Build v2.0</span>
+    <span>SDG 9 • SDG 8 • SDG 12</span>
+  </footer>
+</div>
+
+<script>
+const HIGH_VALUE_THRESHOLD = 10000;
+
+function evaluatePayment(payeeRaw, amountRaw, purpose){
+  const payee = String(payeeRaw || '').trim();
+  const amount = Number(amountRaw);
+  const rules = [];
+  if(!payee || !Number.isFinite(amount) || amount <= 0){
+    return {
+      level: 'warn',
+      label: 'Validation Error',
+      message: 'Please enter a payee/UPI ID and a valid amount greater than ₹0. No payment action was taken.',
+      rules: ['Input validation failed: missing payee or non-positive amount.']
+    };
+  }
+  const hasAt = payee.includes('@');
+  if(!hasAt) rules.push('UPI ID format check: missing "@" handle separator.');
+  if(amount >= HIGH_VALUE_THRESHOLD) rules.push('Amount threshold check: ₹' + amount.toLocaleString('en-IN') + ' meets/exceeds ₹10,000 demo threshold.');
+  if(purpose === 'urgent' || purpose === 'kyc'){
+    rules.push('Context check: selected purpose is commonly associated with social-engineering scams.');
+    return {
+      level: 'danger',
+      label: 'High-Caution Alert',
+      message: 'HIGH-CAUTION DEMO ALERT: Urgent prize, refund, or KYC requests are common social-engineering patterns. Stop and verify independently. Never share your UPI PIN or OTP. No money has been sent.',
+      rules
+    };
+  }
+  if(purpose === 'unknown' || amount >= HIGH_VALUE_THRESHOLD || !hasAt){
+    if(purpose === 'unknown') rules.push('Context check: unfamiliar or first-time recipient selected.');
+    return {
+      level: 'warn',
+      label: 'Caution Message',
+      message: 'CAUTION: Unfamiliar recipient, higher-value demo amount, or incomplete UPI ID format detected. Independently verify the recipient name and UPI ID before paying in your official app. No money has been sent.',
+      rules
+    };
+  }
+  rules.push('All illustrative local checks passed for routine known-shop demo context.');
+  return {
+    level: 'safe',
+    label: 'Basic Safety Reminder',
+    message: 'Basic checks completed. Still confirm the recipient name and ₹' + amount.toLocaleString('en-IN') + ' amount inside your official UPI app. This demo has not sent money.',
+    rules
+  };
+}
+
+function checkPayment(){
+  const res = evaluatePayment(
+    document.getElementById('payee').value,
+    document.getElementById('amount').value,
+    document.getElementById('purpose').value
+  );
+  const box = document.getElementById('result');
+  box.style.display = 'block';
+  box.className = 'notice ' + res.level;
+  box.innerHTML = '<strong>' + res.label + ':</strong> ' + res.message +
+    '<ul class="rule-list">' + res.rules.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+}
+
+function resetDemo(){
+  document.getElementById('payee').value = '';
+  document.getElementById('amount').value = '';
+  document.getElementById('purpose').value = 'known';
+  const box = document.getElementById('result');
+  box.style.display = 'none';
+  box.innerHTML = '';
+}
+
+function loadPreset(id){
+  resetDemo();
+  if(id === 'T2'){ document.getElementById('payee').value='merchant@upi'; document.getElementById('amount').value='450'; document.getElementById('purpose').value='known'; }
+  if(id === 'T3'){ document.getElementById('payee').value='newperson@upi'; document.getElementById('amount').value='700'; document.getElementById('purpose').value='unknown'; }
+  if(id === 'T4'){ document.getElementById('payee').value='merchant@upi'; document.getElementById('amount').value='12000'; document.getElementById('purpose').value='known'; }
+  if(id === 'T5'){ document.getElementById('payee').value='merchant@upi'; document.getElementById('amount').value='500'; document.getElementById('purpose').value='urgent'; }
+  checkPayment();
+}
+
+function toggleLowData(){
+  const on = document.getElementById('lowdata').checked;
+  document.body.classList.toggle('low-data', on);
+  document.getElementById('modeStatus').textContent = on ? 'Low-data ON' : 'Standard mode';
+}
+
+function runTestSuite(){
+  const cases = [
+    {id:'T1', desc:'Empty payee/amount', fn:()=>evaluatePayment('','', 'known').label, exp:'Validation Error'},
+    {id:'T2', desc:'merchant@upi; ₹450; known shop', fn:()=>evaluatePayment('merchant@upi',450,'known').label, exp:'Basic Safety Reminder'},
+    {id:'T3', desc:'newperson@upi; ₹700; unknown person', fn:()=>evaluatePayment('newperson@upi',700,'unknown').label, exp:'Caution Message'},
+    {id:'T4', desc:'merchant@upi; ₹12,000; known shop', fn:()=>evaluatePayment('merchant@upi',12000,'known').label, exp:'Caution Message'},
+    {id:'T5', desc:'merchant@upi; ₹500; urgent prize claim', fn:()=>evaluatePayment('merchant@upi',500,'urgent').label, exp:'High-Caution Alert'},
+    {id:'T6', desc:'Reset demo clears fields & hides result', fn:()=>{ loadPreset('T2'); resetDemo(); return (document.getElementById('payee').value==='' && document.getElementById('result').style.display==='none') ? 'Fields cleared & hidden' : 'Reset failed'; }, exp:'Fields cleared & hidden'}
+  ];
+  let html = '<table><thead><tr><th>ID</th><th>Test Input / Action</th><th>Observed Output</th><th>Status</th></tr></thead><tbody>';
+  for(const c of cases){
+    const obs = c.fn();
+    const ok = obs === c.exp;
+    html += '<tr><td><strong>' + c.id + '</strong></td><td>' + c.desc + '</td><td>' + obs + '</td><td class="' + (ok?'pass':'fail') + '">' + (ok?'PASS':'FAIL') + '</td></tr>';
+  }
+  html += '</tbody></table>';
+  document.getElementById('testOutput').innerHTML = html;
+}
+
+(function init(){
+  toggleLowData();
+  const bytes = new Blob([document.documentElement.outerHTML]).size;
+  document.getElementById('docBytes').textContent = (bytes / 1024).toFixed(1) + ' KB';
+})();
+</script>
+</body>
+</html>
